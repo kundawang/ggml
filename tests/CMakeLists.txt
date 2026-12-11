@@ -197,6 +197,21 @@ if (NOT GGML_BACKEND_DL)
     set_property(TEST ${TEST_TARGET} PROPERTY ENVIRONMENT "LLVM_PROFILE_FILE=${TEST_TARGET}.profraw")
 
     #
+    # test-atomic-dequant
+    #
+    # Atomic, resumable dequantization into a shared float buffer:
+    # per-row staging + whole-row commit, durable generation-checked
+    # checkpoints, cancel/failure/restart lifecycle and the 120k-row
+    # performance/memory gates. Self-contained runner (no gtest).
+
+    set(TEST_TARGET test-atomic-dequant)
+    add_executable(${TEST_TARGET} ${TEST_TARGET}.cpp)
+    target_link_libraries(${TEST_TARGET} PRIVATE ggml Threads::Threads)
+    add_test(NAME ${TEST_TARGET} COMMAND $<TARGET_FILE:${TEST_TARGET}>)
+    add_test(NAME ${TEST_TARGET}_bench COMMAND $<TARGET_FILE:${TEST_TARGET}> --bench)
+    set_property(TEST ${TEST_TARGET} PROPERTY ENVIRONMENT "LLVM_PROFILE_FILE=${TEST_TARGET}.profraw")
+
+    #
     # test-pool
 
     set(TEST_TARGET test-pool)
